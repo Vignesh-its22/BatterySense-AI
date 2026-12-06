@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BatterySense AI | Intelligent USB Power Monitoring &amp; Edge AI</title>
+  <meta name="description" content="BatterySense AI is a Java 17 desktop monitoring and analytics system for real-time ESP32 USB power telemetry, WEKA J48 classification, MySQL logging, and Java RMI." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-mark">BS</span>
+        <span>
+          <strong>BATTERYSENSE AI</strong>
+          <small>Edge Power Analytics</small>
+        </span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#features">Features</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#hardware">Hardware &amp; Tech</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="#setup">Download &amp; Run</a>
+        <a href="https://github.com/Vignesh-its22/BatterySense-AI" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="pill-row">
+            <span class="pill">Java 17 &amp; Maven</span>
+            <span class="pill">ESP32 Serial</span>
+            <span class="pill">WEKA J48 AI</span>
+            <span class="pill">MySQL + RMI</span>
+          </div>
+          <h1>Intelligent USB Power Monitoring &amp; Charging Behaviour Analysis</h1>
+          <p class="lead">
+            <strong>BatterySense AI</strong> acquires live voltage, current, power, and temperature telemetry from an ESP32 over USB serial, classifies charging states with a WEKA J48 Decision Tree and rule-based engine, persists readings to MySQL, and visualizes everything in a Java Swing desktop dashboard.
+          </p>
+          <div class="hero-actions">
+            <a href="#setup" class="btn btn-primary">Download &amp; Run</a>
+            <a href="#screenshots" class="btn btn-secondary">View Dashboard</a>
+            <a href="https://github.com/Vignesh-its22/BatterySense-AI" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Source Code</a>
+          </div>
+        </div>
+
+        <!-- Interactive Browser Preview of Telemetry Classification -->
+        <aside class="preview-card" aria-label="Interactive classification preview">
+          <div class="preview-header">
+            <div>
+              <span class="preview-title">Interactive Telemetry Preview</span>
+              <small class="preview-note">Simulated browser preview (desktop app connects to COM9)</small>
+            </div>
+            <span class="status-dot" id="previewStatusBadge">NORMAL</span>
+          </div>
+
+          <div class="kpi-mini-grid">
+            <div class="kpi-mini kpi-blue">
+              <span>VOLTAGE</span>
+              <strong id="simVoltage">5.000 V</strong>
+            </div>
+            <div class="kpi-mini kpi-teal">
+              <span>CURRENT</span>
+              <strong id="simCurrent">1.00000 A</strong>
+            </div>
+            <div class="kpi-mini kpi-purple">
+              <span>POWER</span>
+              <strong id="simPower">5.000 W</strong>
+            </div>
+            <div class="kpi-mini kpi-amber">
+              <span>TEMPERATURE</span>
+              <strong id="simTemp">30.00 °C</strong>
+            </div>
+          </div>
+
+          <div class="preview-controls">
+            <span class="control-label">Test state:</span>
+            <button class="chip active" data-preset="normal">Normal</button>
+            <button class="chip" data-preset="high">High Power</button>
+            <button class="chip" data-preset="low">Low Power</button>
+            <button class="chip" data-preset="temp">Temp Alert</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Core Features</h2>
+          <p>Built as a modular Maven application combining hardware telemetry, machine learning, and persistent storage.</p>
+        </div>
+        <div class="card-grid cols-3">
+          <article class="card">
+            <div class="accent-bar blue"></div>
+            <h3>Real-Time ESP32 Telemetry</h3>
+            <p>Reads <code>DATA,...</code> serial frames at <code>115200</code> baud via <code>jSerialComm</code>, computing instantaneous power ($P = V \times I$) and timestamps in <code>SensorData</code>.</p>
+          </article>
+          <article class="card">
+            <div class="accent-bar teal"></div>
+            <h3>Dual AI &amp; Rule Classification</h3>
+            <p>Combines threshold checks in <code>PowerAnalyzer</code> with a trained WEKA <code>J48</code> Decision Tree (<code>WekaPowerClassifier</code>) across 4 charging states.</p>
+          </article>
+          <article class="card">
+            <div class="accent-bar amber"></div>
+            <h3>Deduplicated Alert Queue</h3>
+            <p>Detects abnormal power or thermal conditions, avoids duplicate consecutive alerts, and queues alerts in <code>SensorDataManager</code>.</p>
+          </article>
+          <article class="card">
+            <div class="accent-bar purple"></div>
+            <h3>MySQL Data Persistence</h3>
+            <p>Logs every reading and resolved status to the <code>sensor_readings</code> table in <code>batterysense_db</code> using parameterized JDBC statements.</p>
+          </article>
+          <article class="card">
+            <div class="accent-bar blue"></div>
+            <h3>Swing Dashboard &amp; CSV Export</h3>
+            <p>Displays 4 live metric cards, 4 rolling sample charts, prediction statuses, an alert log, and one-click CSV export.</p>
+          </article>
+          <article class="card">
+            <div class="accent-bar teal"></div>
+            <h3>Java RMI Remote Analysis</h3>
+            <p>Exposes <code>BatterySenseService</code> on port <code>1099</code> via <code>RMIServer</code> and <code>RMIClient</code> for remote power analysis queries.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- System Architecture Section -->
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>System Architecture</h2>
+          <p>End-to-end data pipeline from physical USB sensors to edge classification, storage, and visualization.</p>
+        </div>
+
+        <div class="arch-flow">
+          <div class="arch-node">
+            <span class="arch-tag">1. Hardware Edge</span>
+            <h3>ESP32 + Sensors</h3>
+            <p>Streams CSV <code>DATA,...</code> frames over USB Serial (<code>COM9</code>, <code>115200</code> baud).</p>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-node">
+            <span class="arch-tag">2. Acquisition</span>
+            <h3>ESP32SerialReader</h3>
+            <p>Parses voltage, current, and temperature into <code>SensorData</code> objects.</p>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-node">
+            <span class="arch-tag">3. Edge AI</span>
+            <h3>PowerAnalyzer &amp; WEKA</h3>
+            <p>Evaluates rule thresholds and WEKA <code>J48</code> Decision Tree predictions.</p>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-node">
+            <span class="arch-tag">4. Storage &amp; UI</span>
+            <h3>Swing, MySQL &amp; RMI</h3>
+            <p>Updates <code>BatterySenseDashboard</code>, inserts into MySQL, and serves RMI clients.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hardware & Technologies Section -->
+    <section id="hardware" class="section">
+      <div class="container split-grid">
+        <div class="card">
+          <h2>Hardware Requirements</h2>
+          <ul class="clean-list">
+            <li><strong>ESP32 Development Board</strong> — USB serial telemetry source (default <code>COM9</code> at <code>115200</code> baud)</li>
+            <li><strong>DC Voltage &amp; Current Sensor</strong> — Measures USB bus voltage (V) and load current (A)</li>
+            <li><strong>DS18B20 Temperature Sensor</strong> — Monitors thermal state (°C)</li>
+            <li><strong>USB Data Cable &amp; Host PC</strong> — Connects the ESP32 to the Java desktop application</li>
+          </ul>
+          <p class="muted-note">
+            Note: ESP32 Arduino firmware (<code>.ino</code>) and MySQL schema (<code>.sql</code>) files are not included in the GitHub repository. A built-in <code>SensorSimulator</code> class is also present for software testing.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Software Technologies</h2>
+          <div class="tech-grid">
+            <div class="tech-item"><strong>Java 17</strong><span>Core language &amp; Swing UI</span></div>
+            <div class="tech-item"><strong>Apache Maven</strong><span>Build &amp; dependency management</span></div>
+            <div class="tech-item"><strong>WEKA 3.8.6</strong><span>J48 Decision Tree classifier</span></div>
+            <div class="tech-item"><strong>jSerialComm 2.11.0</strong><span>ESP32 serial communication</span></div>
+            <div class="tech-item"><strong>MySQL Connector/J 9.5.0</strong><span>JDBC database persistence</span></div>
+            <div class="tech-item"><strong>Java RMI &amp; JUnit 4</strong><span>Remote service &amp; unit tests</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screenshots Section -->
+    <section id="screenshots" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Desktop Dashboard Screenshot</h2>
+          <p>Live Java Swing monitoring interface (<code>BatterySenseDashboard.java</code>) — click to enlarge.</p>
+        </div>
+        <figure class="screenshot-frame">
+          <img
+            src="assets/dashboard-preview.png"
+            alt="BatterySense AI Java Swing Dashboard showing Voltage, Current, Power, Temperature cards, history charts, AI analysis panel, and Alert Log"
+            id="dashboardImg"
+          />
+          <figcaption>BatterySense AI | Intelligent Power Monitoring — Real-time Swing Desktop Dashboard</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Download & Run Instructions -->
+    <section id="setup" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Download &amp; Run Locally</h2>
+          <p>Requires JDK 17+, Apache Maven 3.8+, and a running MySQL server on port <code>3306</code>.</p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="card step-card">
+            <span class="step-num">1</span>
+            <h3>Clone the Repository</h3>
+            <div class="code-box">
+              <pre><code>git clone https://github.com/Vignesh-its22/BatterySense-AI.git
+cd BatterySense-AI</code></pre>
+              <button class="copy-btn" data-copy="git clone https://github.com/Vignesh-its22/BatterySense-AI.git&#10;cd BatterySense-AI">Copy</button>
+            </div>
+          </div>
+
+          <div class="card step-card">
+            <span class="step-num">2</span>
+            <h3>Set MySQL Environment Variables</h3>
+            <p class="small-desc"><code>DatabaseConnection.java</code> reads credentials from environment variables (never hardcoded).</p>
+            <div class="code-box">
+              <pre><code>$env:BATTERYSENSE_DB_USER="your_mysql_username"
+$env:BATTERYSENSE_DB_PASSWORD="your_mysql_password"</code></pre>
+              <button class="copy-btn" data-copy='$env:BATTERYSENSE_DB_USER="your_mysql_username"&#10;$env:BATTERYSENSE_DB_PASSWORD="your_mysql_password"'>Copy</button>
+            </div>
+          </div>
+
+          <div class="card step-card">
+            <span class="step-num">3</span>
+            <h3>Build &amp; Run Tests</h3>
+            <div class="code-box">
+              <pre><code>mvn clean test</code></pre>
+              <button class="copy-btn" data-copy="mvn clean test">Copy</button>
+            </div>
+          </div>
+
+          <div class="card step-card">
+            <span class="step-num">4</span>
+            <h3>Launch the Desktop Dashboard</h3>
+            <div class="code-box">
+              <pre><code>mvn exec:java -Dexec.mainClass="com.batterysense.main.Main"</code></pre>
+              <button class="copy-btn" data-copy='mvn exec:java -Dexec.mainClass="com.batterysense.main.Main"'>Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p><strong>BatterySense AI</strong> — Intelligent USB Power Monitoring &amp; Charging Behaviour Analysis</p>
+      <p>
+        <a href="https://github.com/Vignesh-its22/BatterySense-AI" target="_blank" rel="noopener noreferrer">github.com/Vignesh-its22/BatterySense-AI</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- Image Lightbox -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close image preview">&times;</button>
+    <img src="assets/dashboard-preview.png" alt="Expanded BatterySense AI Dashboard Screenshot" />
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
